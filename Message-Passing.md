@@ -9,10 +9,13 @@ This article cover basic messaging passing.
 
 2. Determine whether the send is short(eager) or long(rendezvous). 
  * `rendezvous = len >= ep->domain->params.msg_rendezvous_thresh;`
+ * If rendezvous, a ```memory descriptor``` must be registered.
+
 3. Get Virtual Channel
 4. Allocate Fab Request
 5. Populate Fab Request 
-
-### rendezvous ###
-
-### eager ###
+ * FI_TAGGED changes req->msg.tag
+ * rendezvous changes req->msg.send_info[0].mem_hndl
+ * FI_INJECT
+     * Does some stuff
+6. Initiate ```gnix_vc_queue_tx_req```
