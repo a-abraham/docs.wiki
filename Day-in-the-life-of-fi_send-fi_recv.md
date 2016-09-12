@@ -33,11 +33,11 @@ This article cover basic code flow through gnix_send and gnix_recv
 7. Determine what kind of receive request was received, rendezvous or eager?
 
 ### Eager
-1. Send length is truncated to receive buffer size
-2. Data is copied from eager msg to receive buffer (***expand here***)
-3. Generate recv completion
-4. If using FI_MULTI_RECV another space is left in the receive buffer. Go back to step 7 from previous section and proceed again.
-5. gnix_fr_free
+* Send length is truncated to receive buffer size
+* Data is copied from eager msg to receive buffer (***expand here***)
+* Generate recv completion
+* If using FI_MULTI_RECV another space is left in the receive buffer. Go back to step 7 from previous section and proceed again.
+* gnix_fr_free
 
 ### Rendezvous  
 TODO
