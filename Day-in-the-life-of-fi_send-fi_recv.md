@@ -1,5 +1,5 @@
 There is a one to one correspondence between application's invocation of ```fi_send```, ```fi_recv```, and a ```gnix fab_req```.
-This article cover basic messaging passing.
+This article cover basic code flow through gnix_send and gnix_recv
 
 ## gnix_send ##
 1. Basic Sanity checking 
