@@ -4,12 +4,11 @@ This article covers basic code flow through gnix_send and gnix_recv
 # gnix_send
 gnix_send populates a fab request based on the parameters provided to the function call, and finally will make another function call to try to initiate the send. The basic steps of gnix_send are outlined below. 
 
-1. **Basic Sanity checking** 
+1. **Basic Sanity checking.**  A few examples are listed below, but these may or may not change.
  * Check that the provided ```EP``` has a ```send_cq```
  * Check that size of the send is lower than ```GNIX_INJECT_SIZE```(With ```FI_INJECT``` flag present)
  * Check ```FI_TRIGGER```  
 2. **Determine whether the send is short (eager) or long (rendezvous)**. If the message is longer than the rendezvous threshold SMSG cannot be used, so both send and receive must handle this case differently.
- * `rendezvous = len >= ep->domain->params.msg_rendezvous_thresh;`
  * If rendezvous, a ```memory descriptor``` must be registered.  
 3. **Get Virtual Channel**
 4. **Allocate Fab Request**
@@ -23,19 +22,12 @@ gnix_send populates a fab request based on the parameters provided to the functi
 ## gnix_send_req
 1. **Basic sanity checking.**
  * Check for EP and NIC
-2. **gnix_nic_tx_alloc** 
-3. **Populate tdesc ** This is done differently based on the type of transaction (eager or rendezvous). In each case, a different portion of the struct will be populated - ```tdesc->eager_hdr``` or ```tdesc->rndzv_start_hdr```
+2. **gnix_nic_tx_alloc** Allocates a tx desc for the provided nic
+3. **Populate tdesc** This is done differently based on the type of transaction (eager or rendezvous). In each case, a different portion of the struct will be populated - ```tdesc->eager_hdr``` or ```tdesc->rndzv_start_hdr```
 
 ### send_req rendezvous
 1. **Ensure there is an associated memory descriptor.**
 2. **Populate tdesc->rndzv_start_hdr**
- * flags
- * imm
- * msg_tag
- * mdh
- * addr
- * len
- *req_addr  
 3. **GNI_READ_ALIGN_MASK**   (**what is this step?**)
  * Changes are made to rndzv_start_hdr.head and .tail
 4. **hdr and hdr_len  are set** to equal rndzv_start header and its size.
@@ -44,10 +36,6 @@ gnix_send populates a fab request based on the parameters provided to the functi
 
 ### send_req eager
 1. Populate tdesc->eager_hdr
- * flags
- * imm
- * msg_tag
- * len
 2. hdr, hdr_len, data, and data_len   are populated.  
 Since this isn't a rndzv the send length should always be the cumulative length of all the send_info lengths
 
@@ -63,9 +51,6 @@ TODO
  * Check ```msg_recv_allowed``` or ```tagged_recv_allowed```
  * ```gnix_msg_addr_lookup```   (**expand on this**)
 2. **gnix_msg_queues**  - This function sets up receive queues and locks based on whether the message is tagged or not.
- * queue_lock   = ```&ep->**tagged**_queue_lock``` or ```&ep->recv_queue_lock```
- * posted_queue = ```&ep->**tagged**_posted_recv_queue``` or ```&ep->posted_recv_queue```
- * unexp_queue  = ```&ep->**tagged**_unexp_recv_queue```  or ```&ep->unexp_recv_queue```
 3. **Acquire lock**
 4. **Look for a matching receive request**
 5. **Populate Local Fields**
