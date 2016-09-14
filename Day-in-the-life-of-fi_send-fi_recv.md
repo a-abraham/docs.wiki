@@ -63,9 +63,9 @@ TODO
  * Check ```msg_recv_allowed``` or ```tagged_recv_allowed```
  * ```gnix_msg_addr_lookup```   (**expand on this**)
 2. **gnix_msg_queues**  - This function sets up receive queues and locks based on whether the message is tagged or not.
- * queue_lock   = ```&ep->tagged_queue_lock```        if tagged.  Else = ```&ep->recv_queue_lock```
- * posted_queue = ```&ep->tagged_posted_recv_queue``` if tagged.  Else = ```&ep->posted_recv_queue```
- * unexp_queue  = ```&ep->tagged_unexp_recv_queue```  if tagged.  Else = ```&ep->unexp_recv_queue```
+ * queue_lock   = ```&ep->**tagged**_queue_lock``` or ```&ep->recv_queue_lock```
+ * posted_queue = ```&ep->**tagged**_posted_recv_queue``` or ```&ep->posted_recv_queue```
+ * unexp_queue  = ```&ep->**tagged**_unexp_recv_queue```  or ```&ep->unexp_recv_queue```
 3. **Acquire lock**
 4. **Look for a matching receive request**
 5. **Populate Local Fields**
