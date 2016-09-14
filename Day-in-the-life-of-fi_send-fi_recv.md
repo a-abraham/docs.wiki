@@ -58,24 +58,24 @@ TODO
 <br><br>
 
 # gnix_recv 
-1. Basic Sanity Checking 
- * Check EP has recv_cq
- * Check msg_recv_allowed or tagged_recv_allowed
- * gnix_msg_addr_lookup   (**expand on this**)
-2. gnix_msg_queues  (**expand here**)
-3. Acquire lock
-4. Look for a matching receive request
-5. Populate Local Fields
-6. Check if using Peek/Claim,Discard (P/C/D) matching flags
-    (FI_DISCARD, FI_PEEK)
-7. Determine what kind of receive request was received, rendezvous or eager?
+1. **Basic Sanity Checking** 
+ * Check ```EP``` has ```recv_cq```
+ * Check ```msg_recv_allowed``` or ```tagged_recv_allowed```
+ * ```gnix_msg_addr_lookup```   (**expand on this**)
+2. **gnix_msg_queues**  (**expand here**)
+3. **Acquire lock**
+4. **Look for a matching receive request**
+5. **Populate Local Fields**
+6. **Check if using Peek/Claim,Discard (P/C/D) matching flags**
+    (```FI_DISCARD```, ```FI_PEEK```)
+7. **Determine what kind of receive request was received, rendezvous or eager?**
 
 ### recv eager
 * Send length is truncated to receive buffer size
 * Data is copied from eager msg to receive buffer (**expand here**)
 * Generate recv completion
-* If using FI_MULTI_RECV another space is left in the receive buffer. Go back to step 7 from previous section and proceed again.
-* gnix_fr_free
+* If using ```FI_MULTI_RECV``` another space is left in the receive buffer. Go back to step 7 from previous section and proceed again.
+* ```gnix_fr_free```
 
 ### recv rendezvous  
 TODO
