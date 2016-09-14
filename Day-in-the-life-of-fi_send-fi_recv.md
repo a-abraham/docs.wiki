@@ -13,17 +13,16 @@ gnix_send populates a fab request based on the parameters provided to the functi
 3. **Get Virtual Channel**
 4. **Allocate Fab Request**
 5. **Populate Fab Request**  (**Expand on this**)
- * If FI_TAGGED  req->msg.tag
- * If rendezvous  req->msg.send_info[0].mem_hndl
- * If FI_INJECT
-     * Does some stuff (**expand here**)
+ * **What's different with FI_INJECT?**
 6. **Initiate ```gnix_vc_queue_tx_req```**.  This attempts to initiate a TX request.  If the TX queue is blocked (due to low resources or a ```FI_FENCE``` request), the request is scheduled to be sent later. ```gnix_vc_queue_tx_req``` will eventually call on a ```work_fn``` to process the request. In the case of ```gnix_send```, the work function provided is ```gnix_send_req```.
 
 ## gnix_send_req
 1. **Basic sanity checking.**
  * Check for EP and NIC
 2. **gnix_nic_tx_alloc** Allocates a tx desc for the provided nic
-3. **Populate tdesc** This is done differently based on the type of transaction (eager or rendezvous). In each case, a different portion of the struct will be populated - ```tdesc->eager_hdr``` or ```tdesc->rndzv_start_hdr```
+3. **Populate tdesc** This is done differently based on the type of transaction (eager or rendezvous). In each case, a different portion of the struct will be populated - ```tdesc->eager_hdr``` or ```tdesc->rndzv_start_hdr```. Refer to sections below for more information on the differences.
+ * Regardless of message type, the ```req`` is added into the ```tdesc``` as well as a ```completer_fn``` (much like the ```work_fn``` added to the ```req``` in ```gnix_send```). The completer function provided is ```gnix_ep_smsg_completers[tag]```.
+4. ```GNI_SmsgSendWTag``` is called. 
 
 ### send_req rendezvous
 1. **Ensure there is an associated memory descriptor.**
