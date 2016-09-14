@@ -1,30 +1,65 @@
 There is a one to one correspondence between application's invocation of ```fi_send```, ```fi_recv```, and a ```gnix fab_req```.
-This article cover basic code flow through gnix_send and gnix_recv
+This article covers basic code flow through gnix_send and gnix_recv
 
-## gnix_send ##
-1. Basic Sanity checking 
- * Check that EP has a send_cq
- * Check that size of send is lower than GNIX_INJECT_SIZE (With FI_INJECT flag present)
- * Check FI_TRIGGER  
-
-2. Determine whether the send is short (eager) or long (rendezvous). If the message is longer than the rendezvous threshold SMSG cannot be used, so both send and receive must handle this case differently.
+# gnix_send
+1. **Basic Sanity checking** 
+ * Check that EP has a ```send_cq```
+ * Check that size of the send is lower than ```GNIX_INJECT_SIZE```(With ```FI_INJECT``` flag present)
+ * Check ```FI_TRIGGER```  
+2. **Determine whether the send is short (eager) or long (rendezvous)**. If the message is longer than the rendezvous threshold SMSG cannot be used, so both send and receive must handle this case differently.
  * `rendezvous = len >= ep->domain->params.msg_rendezvous_thresh;`
- * If rendezvous, a ```memory descriptor``` must be registered.
-3. Get Virtual Channel
-4. Allocate Fab Request
-5. Populate Fab Request.  (***Expand on this***)
+ * If rendezvous, a ```memory descriptor``` must be registered.  
+3. **Get Virtual Channel**
+4. **Allocate Fab Request**
+5. **Populate Fab Request**  (**Expand on this**)
  * If FI_TAGGED  req->msg.tag
  * If rendezvous  req->msg.send_info[0].mem_hndl
  * If FI_INJECT
-     * Does some stuff (***expand here***)
-6. Initiate ```gnix_vc_queue_tx_req```  This attempts to initiate a TX request.  If the TX queue is blocked (due to low resources or a FI_FENCE request), the request is scheduled to be sent later.
+     * Does some stuff (**expand here**)
+6. **Initiate ```gnix_vc_queue_tx_req```**.  This attempts to initiate a TX request.  If the TX queue is blocked (due to low resources or a FI_FENCE request), the request is scheduled to be sent later. gnix_vc_queue_tx_req will eventually call on a work_fn for the request. In the case of gnix_send, the work function provided is gnix_send_req.
 
-## gnix_recv ##
+## gnix_send_req
+1. Basic sanity checking.
+ *Check for EP and NIC
+2. gnix_nic_tx_alloc
+3. Populate tdesc  
+
+### send_req rendezvous
+1. Ensure there is an associated memory descriptor.
+2. Populate tdesc->rndzv_start_hdr
+ * flags
+ * imm
+ * msg_tag
+ * mdh
+ * addr
+ * len
+ *req_addr  
+3. GNI_READA_ALIGN_MASK   (**what is this step?**)
+ * Changes are made to rndzv_start_hdr.head and .tail
+4. hdr and hrd_len  are set to equal rndzv_start header and its size.
+5. data = Null data_len= 0
+
+### send_req eager
+1. Populate tdesc->eager_hdr
+ * flags
+ * imm
+ * msg_tag
+ * len
+2. hdr, hdr_len, data, and data_len   are populated.  
+Since this isn't a rndzv the send length should always be the cumulative length of all the send_info lengths
+
+### send_req iov
+TODO
+  
+<br><br>
+<br><br>
+
+# gnix_recv 
 1. Basic Sanity Checking 
  * Check EP has recv_cq
  * Check msg_recv_allowed or tagged_recv_allowed
- * gnix_msg_addr_lookup   (***expand on this***)
-2. gnix_msg_queues  (***expand here*** )
+ * gnix_msg_addr_lookup   (**expand on this**)
+2. gnix_msg_queues  (**expand here**)
 3. Acquire lock
 4. Look for a matching receive request
 5. Populate Local Fields
@@ -32,14 +67,15 @@ This article cover basic code flow through gnix_send and gnix_recv
     (FI_DISCARD, FI_PEEK)
 7. Determine what kind of receive request was received, rendezvous or eager?
 
-### Eager
+### recv eager
 * Send length is truncated to receive buffer size
-* Data is copied from eager msg to receive buffer (***expand here***)
+* Data is copied from eager msg to receive buffer (**expand here**)
 * Generate recv completion
 * If using FI_MULTI_RECV another space is left in the receive buffer. Go back to step 7 from previous section and proceed again.
 * gnix_fr_free
 
-### Rendezvous  
+### recv rendezvous  
 TODO
+
 ### P/D/C 
 TODO
