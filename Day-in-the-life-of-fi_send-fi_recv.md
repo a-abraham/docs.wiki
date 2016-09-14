@@ -2,6 +2,7 @@ There is a one to one correspondence between application's invocation of ```fi_s
 This article covers basic code flow through gnix_send and gnix_recv
 
 # gnix_send
+gnix_send populates a fab request based on the parameters provided to the function call, and finally will make another function call to try to initiate the send. 
 1. **Basic Sanity checking** 
  * Check that EP has a ```send_cq```
  * Check that size of the send is lower than ```GNIX_INJECT_SIZE```(With ```FI_INJECT``` flag present)
