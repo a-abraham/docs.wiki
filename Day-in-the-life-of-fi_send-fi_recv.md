@@ -2,9 +2,10 @@ There is a one to one correspondence between application's invocation of ```fi_s
 This article covers basic code flow through gnix_send and gnix_recv
 
 # gnix_send
-gnix_send populates a fab request based on the parameters provided to the function call, and finally will make another function call to try to initiate the send. 
+gnix_send populates a fab request based on the parameters provided to the function call, and finally will make another function call to try to initiate the send. The basic steps of gnix_send are outlined below. 
+
 1. **Basic Sanity checking** 
- * Check that EP has a ```send_cq```
+ * Check that the provided ```EP``` has a ```send_cq```
  * Check that size of the send is lower than ```GNIX_INJECT_SIZE```(With ```FI_INJECT``` flag present)
  * Check ```FI_TRIGGER```  
 2. **Determine whether the send is short (eager) or long (rendezvous)**. If the message is longer than the rendezvous threshold SMSG cannot be used, so both send and receive must handle this case differently.
@@ -17,7 +18,7 @@ gnix_send populates a fab request based on the parameters provided to the functi
  * If rendezvous  req->msg.send_info[0].mem_hndl
  * If FI_INJECT
      * Does some stuff (**expand here**)
-6. **Initiate ```gnix_vc_queue_tx_req```**.  This attempts to initiate a TX request.  If the TX queue is blocked (due to low resources or a FI_FENCE request), the request is scheduled to be sent later. gnix_vc_queue_tx_req will eventually call on a work_fn for the request. In the case of gnix_send, the work function provided is gnix_send_req.
+6. **Initiate ```gnix_vc_queue_tx_req```**.  This attempts to initiate a TX request.  If the TX queue is blocked (due to low resources or a ```FI_FENCE``` request), the request is scheduled to be sent later. ```gnix_vc_queue_tx_req``` will eventually call on a ```work_fn``` to process the request. In the case of ```gnix_send```, the work function provided is ```gnix_send_req```.
 
 ## gnix_send_req
 1. **Basic sanity checking.**
