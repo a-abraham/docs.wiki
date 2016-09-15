@@ -52,7 +52,7 @@ TODO
 2. **gnix_msg_queues**  - This function sets up receive queues and locks based on whether the message is tagged or not.
 3. **Acquire lock**
 4. **Look for a matching receive request**
-5. **Populate fab request Fields**
+5. **Populate fab request fields**
 6. **Check if using Peek/Claim,Discard (P/C/D) matching flags**
     (```FI_DISCARD```, ```FI_PEEK```)
 7. **Determine what kind of receive request was received, rendezvous or eager?**
