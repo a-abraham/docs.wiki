@@ -35,7 +35,7 @@ gnix_send populates a fab request based on the parameters provided to the functi
 
 ### send_req eager
 1. Populate tdesc->eager_hdr
-2. hdr, hdr_len, data, and data_len   are populated.  
+2. The hdr and data are added to the tdesc here. 
 Since this isn't a rndzv the send length should always be the cumulative length of all the send_info lengths
 
 ### send_req iov
