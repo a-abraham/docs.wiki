@@ -10,7 +10,7 @@ gnix_send populates a fab request based on the parameters provided to the functi
  * Check ```FI_TRIGGER```  
 2. **Determine whether the send is short (eager) or long (rendezvous)**. If the message is longer than the rendezvous threshold SMSG cannot be used, so both send and receive must handle this case differently.
  * If rendezvous, a ```memory descriptor``` must be registered.  
-3. **Get Virtual Channel**
+3. **Get Virtual Channel** For a specific Endpoint and Destination Address you will get a specific Virtual Channel.
 4. **Allocate Fab Request**
 5. **Populate Fab Request**  (**Expand on this**)
  * **What's different with FI_INJECT?**
