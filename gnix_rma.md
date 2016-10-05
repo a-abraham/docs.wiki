@@ -19,3 +19,5 @@
 10. Some completion stuff
 Inject interfaces always suppress completions. If ```SELECTIVE_COMPLETION``` is set, honor any setting. Otherwise, always deliver a completion. 
 11. return ```gnix_vc_queue_tx_req``` This attempts to initiate a TX request. If the TX queue is blocked (due to low resources or a FI_FENCE request), the request is scheduled to be sent later. gnix_vc_queue_tx_req will eventually call on the ```work_fn``` to process the request. 
+
+## ## gnix_rma_post_rdma_chain_req
