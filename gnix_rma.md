@@ -20,4 +20,15 @@
 Inject interfaces always suppress completions. If ```SELECTIVE_COMPLETION``` is set, honor any setting. Otherwise, always deliver a completion. 
 11. return ```gnix_vc_queue_tx_req``` This attempts to initiate a TX request. If the TX queue is blocked (due to low resources or a FI_FENCE request), the request is scheduled to be sent later. gnix_vc_queue_tx_req will eventually call on the ```work_fn``` to process the request. 
 
-## ## gnix_rma_post_rdma_chain_req
+## gnix_rma_post_req
+1. Basic Sanity Checking
+2. ```gnix_nic_tx_alloc```  - Allocate a tx desc for the provided nic
+3. Set the txd completer_fn - gnix_rma_txd_complete is provided.
+4. Convert key to memory handle 
+ * If FMA - convert kye to memory handle; without CRC validation.
+5. Finish populating txd
+6. Fill post descriptor based on transaction type
+ * ```INDIRECT Get``` 
+ * ```CHAINED Get```
+## gnix_rma_post_rdma_chain_req
+
